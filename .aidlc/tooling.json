@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "contracts": {
+    "openApiBaseline": null,
+    "openApiCurrent": "contracts/openapi/external-v1.yaml",
+    "requireOpenApi": false,
+    "migrationDirectories": [
+      "src/Services/FarmCompliance/AgriTrace.FarmCompliance.Api/Migrations",
+      "src/Services/LotLineage/AgriTrace.LotLineage.Api/Migrations",
+      "src/Services/Logistics/AgriTrace.Logistics.Api/Migrations",
+      "src/Services/QualityTelemetry/AgriTrace.QualityTelemetry.Api/Migrations",
+      "src/Services/TracePortal/AgriTrace.TracePortal.Api/Migrations",
+      "src/Services/Recall/AgriTrace.Recall.Api/Migrations",
+      "src/Services/AuditEvidence/AgriTrace.AuditEvidence.Api/Migrations",
+      "src/Services/AiAdvisory/migrations"
+    ]
+  }
+}

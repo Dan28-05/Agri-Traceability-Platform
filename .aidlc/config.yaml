@@ -1,0 +1,47 @@
+# Human/Agent policy; not an official AWS AI-DLC schema and not automatically executed.
+version: 1
+project:
+  name: agri-traceability-backend
+  mode: brownfield        # brownfield | greenfield | auto
+  architecture: microservices-dotnet9-fastapi-postgresql-rabbitmq
+workflow:
+  lifecycle:
+    - 00-initialization
+    - 01-inception
+    - 02-construction
+    - 03-verification
+    - 04-operation
+    - 05-sprint-delivery
+  artifactsDirectory: .aidlc/artifacts
+  sourceOfTruth: repository-and-verified-evidence
+  requireSpecBeforeImplementation: true
+  requireTestPlanBeforeImplementation: true
+  humanApprovalBeforeHighRiskChanges: true
+  maintainDocsAfterApproval: true
+sprints:
+  enabled: true
+  cadence:
+    - sprint-1
+    - sprint-2
+    - sprint-3
+  directory: docs/sprints
+  requirePreSprintAlignment: true
+  requireContractFreezePerSprint: true
+  singleMigrationOwnerPerSprint: true
+  requireReviewAndRetroPerSprint: true
+safety:
+  neverOverwriteExistingUserWork: true
+  preventUnapprovedBreakingChanges: true
+  noAutomaticDependencyInstall: true
+  noAutomaticDatabaseMigration: true
+  noAutomaticProductionDeploy: true
+  requireEvidenceForTestClaims: true
+  defaultUnknownFactsToUnverified: true
+  defaultModeWhenUncertain: brownfield
+approvals:
+  implementationScope: human
+  databaseSchema: human-and-migration-review
+  breakingApi: human-and-consumer-impact-plan
+  authenticationAuthorization: human-and-security-review
+  destructiveOperation: explicit-human-and-backup
+  productionDeployment: explicit-human-and-rollback-plan

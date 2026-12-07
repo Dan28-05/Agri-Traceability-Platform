@@ -1,0 +1,27 @@
+name: AIDLC Strict Verification (manual until configured)
+# Safety first: dispatch-only until project build/test commands and OpenAPI/migration baselines are verified.
+# After validation, add `pull_request:` trigger and enable required status checks.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-build-and-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout including history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate configuration
+        run: python .aidlc/scripts/validate_template.py
+      # Add project-specific SDK setup (setup-node / setup-dotnet / setup-java / setup-go)
+      # and native build/test commands for this repository below. Do not add privileged secrets.
+      - name: Compare OpenAPI and migrations
+        run: python .aidlc/scripts/verify_contracts.py --base-ref origin/${{ github.event.repository.default_branch }}

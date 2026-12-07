@@ -1,0 +1,13 @@
+# Suggested additions; merge into existing .gitignore manually (do not overwrite it)
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/__pycache__/
+**/.pytest_cache/
+.env
+.env.*
+!.env.example
+*.pfx
+*.key

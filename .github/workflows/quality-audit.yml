@@ -1,0 +1,23 @@
+name: AIDLC Template Quality Audit
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-scaffold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (least privilege)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate AIDLC scaffold structure
+        run: python .aidlc/scripts/validate_template.py
+      - name: Explain scope
+        run: echo 'STATIC ONLY — not application build/test/security verification.'

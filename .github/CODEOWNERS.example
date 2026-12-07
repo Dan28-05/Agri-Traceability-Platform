@@ -1,0 +1,6 @@
+# Example only; copy into `.github/CODEOWNERS` *after* replacing placeholders with actual teams.
+# CODEOWNERS can assign reviews, but required-code-owner-review setting must also be enabled in GitHub rulesets.
+# * @your-org/reviewers
+# /.aidlc/ @your-org/architecture
+# /docs/adr/ @your-org/architecture
+# /.github/workflows/ @your-org/platform
