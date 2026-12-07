@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agritrace.local/v1/cloudevent-envelope.schema.json",
+  "title": "AgriTrace CloudEvent v1.0 Envelope",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "subject",
+    "time",
+    "datacontenttype",
+    "dataschema",
+    "correlationid",
+    "data"
+  ],
+  "properties": {
+    "specversion": { "const": "1.0" },
+    "id": { "type": "string", "format": "uuid" },
+    "source": { "type": "string", "pattern": "^urn:agritrace:[a-z-]+$" },
+    "type": { "type": "string", "pattern": "^vn\\.agritrace\\.[a-z]+\\.[A-Za-z]+\\.v[0-9]+$" },
+    "subject": { "type": "string" },
+    "time": { "type": "string", "format": "date-time" },
+    "datacontenttype": { "const": "application/json" },
+    "dataschema": { "type": "string", "format": "uri" },
+    "correlationid": { "type": "string", "format": "uuid" },
+    "causationid": { "type": "string", "format": "uuid" },
+    "traceparent": { "type": "string" },
+    "data": {
+      "type": "object",
+      "required": ["networkId", "aggregateVersion", "occurredAt", "recordedAt"],
+      "properties": {
+        "networkId": { "type": "string", "format": "uuid" },
+        "aggregateVersion": { "type": "string" },
+        "auditSequence": { "type": "string" },
+        "occurredAt": { "type": "string", "format": "date-time" },
+        "recordedAt": { "type": "string", "format": "date-time" },
+        "prerequisiteEventIds": {
+          "type": "array",
+          "items": { "type": "string", "format": "uuid" }
+        }
+      }
+    }
+  }
+}

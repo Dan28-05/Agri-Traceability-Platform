@@ -1,0 +1,43 @@
+openapi: 3.1.0
+info:
+  title: Agri Traceability Internal Sync API
+  version: 1.0.0
+  description: >
+    Hop dong goi dong bo noi bo (/internal/v1) theo SRS Phan 7.3.
+    Ap dung ngan sach timeout nghiem ngat (350ms cho Trace->Lot, 1200ms cho Trace->AI, 1500ms cho cac lenh Lot).
+paths:
+  /internal/v1/inventory/reservations:
+    post:
+      summary: Logistics -> Lot dat giu luong hang (timeout 1500ms)
+      responses:
+        "200": { description: Reserved }
+  /internal/v1/custody-commands:
+    post:
+      summary: Logistics -> Lot xac nhan DISPATCH / RECEIVE / RECORD_LATE_FACT (timeout 1500ms)
+      responses:
+        "200": { description: Committed }
+  /internal/v1/lot-lock-commands:
+    post:
+      summary: Quality -> Lot ap dung hoac go khoa chat luong (timeout 1500ms)
+      responses:
+        "200": { description: Lock state returned }
+  /internal/v1/recall-barrier-commands:
+    post:
+      summary: Recall -> Lot mo chot mang khan cap NETWORK_GATE/RECALL_BARRIER (timeout 1500ms)
+      responses:
+        "200": { description: Barrier committed }
+  /internal/v1/lots/{id}/safety:
+    get:
+      summary: Trace -> Lot doc trang thai an toan hien hanh (timeout 350ms)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Authoritative safety status }
+  /internal/v1/grounded-answers:
+    post:
+      summary: Trace -> AI hoi dap co trich dan trong tap sourceId duoc phep (timeout 1200ms)
+      responses:
+        "200": { description: Grounded answer with citations }

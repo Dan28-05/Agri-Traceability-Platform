@@ -1,0 +1,38 @@
+{
+  "realm": "agritrace",
+  "enabled": true,
+  "displayName": "Agri Traceability Pilot",
+  "roles": {
+    "realm": [
+      { "name": "FARM", "description": "Nha vuon, hop tac xa" },
+      { "name": "QA", "description": "Can bo chat luong, ATTP" },
+      { "name": "PROC", "description": "Nhan vien so che va kho" },
+      { "name": "DISP", "description": "Dieu phoi van tai" },
+      { "name": "DRV", "description": "Tai xe, nhan vien giao nhan" },
+      { "name": "RET", "description": "Kho phan phoi, cua hang, ban le" },
+      { "name": "RC", "description": "Chi huy thu hoi" },
+      { "name": "AUD", "description": "Kiem toan vien, co quan kiem tra" },
+      { "name": "ADM", "description": "Quan tri dinh danh va phan quyen" },
+      { "name": "SRE", "description": "Doi van hanh nen tang" },
+      { "name": "PUB", "description": "Nguoi tieu dung" },
+      { "name": "DEV", "description": "Thiet bi hoac bo mo phong cam bien" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "agritrace-web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:5173/*", "http://localhost:3001/*"],
+      "webOrigins": ["http://localhost:5173", "http://localhost:3001"]
+    },
+    {
+      "clientId": "agritrace-gateway",
+      "publicClient": false,
+      "secret": "gateway-dev-secret",
+      "serviceAccountsEnabled": true,
+      "bearerOnly": false
+    }
+  ]
+}

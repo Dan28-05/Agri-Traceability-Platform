@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>AgriTrace.AuditEvidence.Api</RootNamespace>
+    <AssemblyName>AgriTrace.AuditEvidence.Api</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\AgriTrace.BuildingBlocks\AgriTrace.BuildingBlocks.csproj" />
+  </ItemGroup>
+</Project>

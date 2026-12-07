@@ -1,0 +1,26 @@
+# Build & IDE
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment & Secrets
+.env
+*.local.json
+!appsettings*.json
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,84 @@
+openapi: 3.1.0
+info:
+  title: Agri Traceability External API
+  version: 1.0.0
+  description: >
+    Hop dong External API (/api/v1 va /q/{publicKey}) theo SRS Phan 7.1 - 7.2.
+    Khoi luong tinh bieu dien bang chuoi so nguyen gram (vi du "76000").
+    Loi tra ve theo RFC 9457 (application/problem+json) kem code va correlationId.
+servers:
+  - url: http://localhost:5000
+    description: Local API Gateway
+paths:
+  /api/v1/plots:
+    post:
+      summary: Tao vung trong (Farm Compliance - FR-002)
+      responses:
+        "201": { description: Created }
+  /api/v1/transformations:
+    post:
+      summary: Ghi nhan phep bien doi gop/tach/so che (Lot and Lineage - FR-005)
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Created }
+        "409": { description: Conflict / Idempotency mismatch }
+        "422": { description: Mass balance violation }
+  /api/v1/shipments:
+    post:
+      summary: Lap chuyen van chuyen (Logistics - FR-008)
+      responses:
+        "201": { description: Created }
+  /api/v1/devices/{id}/readings:batch:
+    post:
+      summary: Nap batch mau cam bien toi da 500 mau (Quality and Telemetry - FR-012)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Per-item ingestion result }
+  /q/{publicKey}:
+    get:
+      summary: Quet ma QR cong khai (Trace Portal - FR-017)
+      parameters:
+        - name: publicKey
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Ho so nguon goc + trang thai an toan hien hanh (Cache-Control no-store)
+  /api/v1/recalls:
+    post:
+      summary: Tao ho so thu hoi (Recall - FR-019)
+      responses:
+        "201": { description: Created }
+  /api/v1/audit/verifications:
+    post:
+      summary: Xac minh toan ven bang chung theo dai hoac lo (Audit Evidence - FR-024)
+      responses:
+        "200": { description: Verification result }
+components:
+  schemas:
+    ProblemDetails:
+      type: object
+      required: [type, title, status, code, correlationId]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        correlationId: { type: string, format: uuid }
+        invalidParams:
+          type: array
+          items:
+            type: object
+            properties:
+              pointer: { type: string }
+              code: { type: string }
