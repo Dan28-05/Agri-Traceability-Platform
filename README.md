@@ -1,68 +1,54 @@
-# Agri Traceability Backend (`agri-traceability-backend`)
+# Agri-Traceability Platform
 
-Hệ thống backend microservices phục vụ **Truy xuất nguồn gốc nông sản** (bám sát đặc tả SRS v0.1), tách riêng khỏi repo frontend (`agri-traceability-frontend`).
+Hệ thống **Truy xuất nguồn gốc nông sản** theo kiến trúc **Microservices + Event-Driven + Tamper-Evident Audit + AI Advisory**, hỗ trợ theo dõi chuỗi cung ứng từ vùng trồng, sơ chế/gộp/tách lô, giám sát bảo quản lạnh bằng telemetry, phát hành tem QR (GS1 Digital Link) đến kích hoạt và khoanh vùng thu hồi khẩn cấp.
 
-> **Ghi chú công nghệ (Cập nhật ADR-04):** 7 dịch vụ nghiệp vụ và API Gateway sử dụng **.NET 9 (ASP.NET Core + YARP)**; dịch vụ AI (`ai-advisory`) sử dụng **Python + FastAPI**. Hạ tầng dùng chung gồm PostgreSQL (Database-per-Service), RabbitMQ (Quorum Queues + DLQ), Keycloak (OIDC/RBAC), MinIO (S3 Object Lock WORM cho local) và OpenTelemetry stack.
+## Kiến trúc & Công nghệ
 
-## Bản đồ dịch vụ & Cổng (Local Dev)
+| Thành phần | Công nghệ | Vai trò |
+|---|---|---|
+| **API Gateway** | ASP.NET Core .NET 9 + YARP | Điểm vào thống nhất (`/api/v1`, `/q/{publicKey}`), correlation ID, proxy tuyến nghiệp vụ |
+| **7 Core Microservices** | ASP.NET Core .NET 9 (`backend/AgriTrace.sln`) | `FarmCompliance`, `LotLineage`, `Logistics`, `QualityTelemetry`, `TracePortal`, `Recall`, `AuditEvidence` |
+| **AI Advisory Service** | Python 3.12 + FastAPI | Trích xuất OCR chứng từ thu hoạch (bất đồng bộ) & hỏi đáp QR tiếng Việt có căn cứ + fallback FAQ |
+| **Frontend (PWA)** | React + TypeScript + Vite (Planned) | Cổng nghiệp vụ hiện trường (offline draft), Cổng đối tác, Trang quét QR công khai |
+| **Data & Messaging** | PostgreSQL 17 (Database-per-Service), RabbitMQ 4 (Quorum Queues / DLQ, CloudEvents 1.0) | Transactional Outbox/Inbox, Idempotency, phân vùng telemetry |
+| **Security & Audit** | Keycloak 26 (OIDC/RBAC), MinIO / S3 Object Lock (WORM), KMS | Phân quyền 12 vai trò + SoD, chuỗi hash SHA-256 (JCS), checkpoint có chữ ký |
+| **Observability** | OpenTelemetry Collector, Prometheus, Grafana, Loki, Tempo | Trace xuyên dịch vụ, giám sát lag Outbox/DLQ và cảnh báo |
 
-| Thành phần | Công nghệ | Port | Database sở hữu | Phạm vi SRS |
-| :--- | :--- | :---: | :--- | :--- |
-| **API Gateway** (`AgriTrace.Gateway`) | .NET 9 / YARP | `5000` | — | Định tuyến `/api/v1/*`, `/q/{publicKey}`, OIDC, Correlation ID |
-| **Farm Compliance** | .NET 9 | `5001` | `farm_db` | FR-002, FR-003, FR-027, FR-031, FR-032 |
-| **Lot and Lineage** *(Miền lõi)* | .NET 9 | `5002` | `lot_db` | FR-004–FR-007, FR-009–FR-011, FR-015, FR-020, FR-033 |
-| **Logistics** | .NET 9 | `5003` | `logistics_db` | FR-008–FR-010 |
-| **Quality and Telemetry** | .NET 9 | `5004` | `quality_db` | FR-007, FR-012–FR-015, FR-034–FR-036 |
-| **Trace Portal** | .NET 9 | `5005` | `trace_db` | FR-016–FR-018, FR-021, FR-028, FR-037, FR-038 |
-| **Recall** *(Miền lõi)* | .NET 9 | `5006` | `recall_db` | FR-019–FR-022 |
-| **Audit Evidence** | .NET 9 | `5007` | `audit_db` + S3 Lock | FR-023–FR-026 |
-| **AI Advisory** | Python / FastAPI | `5008` | `ai_db` | FR-027, FR-028, FR-034 |
-
-## Cấu trúc thư mục
+## Cấu trúc Monorepo
 
 ```text
-agri-traceability-backend/
-├── AgriTrace.sln
-├── Directory.Build.props / Directory.Packages.props
-├── contracts/                  # Hợp đồng OpenAPI (/api/v1, /internal/v1) & CloudEvents 1.0
-├── infra/                      # Docker Compose, init 8 DBs, Keycloak realm, RabbitMQ, Observability
-└── src/
-    ├── BuildingBlocks/         # AgriTrace.BuildingBlocks (chỉ chứa kỹ thuật dùng chung)
-    ├── Gateway/                # AgriTrace.Gateway (YARP)
-    └── Services/               # 7 .NET microservices + 1 FastAPI service (AiAdvisory)
+agri-traceability/
+├── .aidlc/              # Khung quy trình AI-DLC, approval gates, policies & scripts kiểm tra
+├── .agents/             # Agent skills dùng chung cho toàn dự án
+├── .github/workflows/   # CI workflows (scaffold audit & contract/migration verification)
+├── backend/             # Solution .NET 9 (Gateway + 7 services + BuildingBlocks) & AI FastAPI
+├── frontend/            # Ứng dụng React PWA (cổng nghiệp vụ, đối tác, trang quét QR)
+├── contracts/           # Nguồn chuẩn OpenAPI 3.1 (external/internal) & CloudEvents 1.0 catalog
+├── infra/               # Docker Compose hạ tầng local (PostgreSQL, RabbitMQ, Keycloak, MinIO, OTel)
+└── docs/                # Toàn bộ tài liệu dự án: SRS/PRD, kiến trúc, ERD, bảo mật, nghiệm thu & 12 Sprint
 ```
+
+## Tài liệu dự án
+
+Xem mục lục đầy đủ tại [**`docs/README.md`**](docs/README.md):
+- **Yêu cầu & Nghiệp vụ:** [PRD](docs/requirements/PRD.md) · [RBAC](docs/requirements/rbac-matrix.md) · [28 Luật nghiệp vụ](docs/requirements/business-rules.md) · [FR-001..038](docs/requirements/functional-requirements.md) · [NFR-01..15](docs/requirements/non-functional-requirements.md) · [Use Cases](docs/requirements/use-cases.md)
+- **Kiến trúc & Dữ liệu:** [Tổng quan hệ thống](docs/architecture/system-overview.md) · [11 Sơ đồ Mermaid](docs/architecture/architecture-diagram.md) · [ERD 8 Database](docs/architecture/database-design.md) · [ADR-01..06](docs/architecture/adr/README.md)
+- **Hợp đồng giao tiếp:** [API & Integration Contracts](docs/api/api-contracts.md) · [OpenAPI External](contracts/openapi/external-v1.yaml) · [CloudEvents Catalog](contracts/events/catalog.md)
+- **Kế hoạch triển khai:** [Lộ trình 12 Sprint](docs/sprints/roadmap.md) · [Sprint Backend](docs/sprints/README.md) · [Kịch bản Gherkin AC-01..13](docs/acceptance/acceptance-criteria.feature)
 
 ## Khởi chạy nhanh (Local)
 
-### 1. Chạy hạ tầng dùng chung
-```bash
-cd infra
-cp .env.example .env
-docker compose up -d
-```
-Các giao diện quản trị local:
-- **RabbitMQ Management:** `http://localhost:15672` (`agritrace` / `agritrace_dev`)
-- **Keycloak Admin:** `http://localhost:8080` (`admin` / `admin`)
-- **MinIO Console (S3 Object Lock):** `http://localhost:9001` (`minioadmin` / `minioadmin123`)
-- **Grafana:** `http://localhost:3000` (`admin` / `admin`)
-- **Prometheus:** `http://localhost:9090`
+Xem hướng dẫn chi tiết tại [docs/development/setup-guide.md](docs/development/setup-guide.md):
 
-### 2. Build toàn bộ giải pháp .NET
-```bash
-dotnet restore AgriTrace.sln
-dotnet build AgriTrace.sln
-```
+```powershell
+# 1. Khởi chạy hạ tầng (PostgreSQL, RabbitMQ, Keycloak, MinIO, OTel, Prometheus, Grafana)
+if (-not (Test-Path infra/.env)) { Copy-Item infra/.env.example infra/.env }
+docker compose --env-file infra/.env -f infra/docker-compose.yml up -d
 
-### 3. Chạy thử Gateway hoặc từng service .NET
-```bash
-dotnet run --project src/Gateway/AgriTrace.Gateway
-dotnet run --project src/Services/LotLineage/AgriTrace.LotLineage.Api
-```
+# 2. Build Backend .NET 9
+dotnet restore backend/AgriTrace.sln
+dotnet build backend/AgriTrace.sln --no-restore
 
-### 4. Chạy dịch vụ AI (FastAPI)
-```bash
-cd src/Services/AiAdvisory
-python -m venv .venv
-.venv/Scripts/pip install -r requirements.txt
-.venv/Scripts/uvicorn app.main:app --host 0.0.0.0 --port 5008 --reload
+# 3. Kiểm tra khung AIDLC
+python .aidlc/scripts/validate_template.py
 ```

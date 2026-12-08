@@ -24,3 +24,13 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Node / Frontend (React PWA)
+node_modules/
+.pnpm-store/
+dist/
+build/
+.vite/
+coverage/
+.env.local
+.env.*.local

@@ -1,11 +1,6 @@
-# Contribution Guide
+# Đóng góp cho Backend
 
-Status: TEMPLATE
-
-1. Sync main branch, create a feature branch, and protect local changes.
-2. Read `AGENTS.md`, the task spec and the relevant docs.
-3. Get approval for scope, high-risk API/DB/Auth changes and dependency additions.
-4. Make focused changes, add tests and keep docs in sync.
-5. Run applicable checks and report exact results, including anything skipped.
-6. Submit PR with link to artifact/spec, test evidence, breaking-change statement and rollback plan.
-7. Merge only after required reviews and checks. Do not bypass protections for AI-generated code.
+1. Đọc [AGENTS.md](../../AGENTS.md), [chính sách thay đổi](../../.aidlc/policies/approval-gates.md) và [hợp đồng dùng chung](../api/api-contracts.md). Dùng branch riêng cho thay đổi.
+2. Với API, ghi ảnh hưởng lên FE và consumer khác. Với PostgreSQL, nêu DB sở hữu, cách áp dụng và phục hồi. Với role hoặc quyền, đưa ví dụ được phép và bị từ chối.
+3. Chạy các kiểm tra tương ứng trong [hướng dẫn test](testing-guide.md). Ghi lệnh, kết quả và lý do nếu kiểm tra chưa chạy. Cập nhật tài liệu và cả hai bản hợp đồng khi thay đổi tác động đến integration.
+4. Điền [mẫu pull request](../../.github/pull_request_template.md) với phạm vi, bằng chứng, tương thích và rollback. Ghi quyết định phê duyệt trong PR hoặc [hồ sơ phê duyệt](../approvals/README.md).

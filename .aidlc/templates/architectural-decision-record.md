@@ -6,7 +6,7 @@ Status: Proposed / Accepted / Superseded — Date: ...
 <current architecture, constraints, evidence>
 
 ## Decision
-<chosen option and scope>
+<chosen option and scope>]
 
 ## Alternatives
 <alternative A / B with tradeoffs>
